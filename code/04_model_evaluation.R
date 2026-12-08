@@ -8,7 +8,35 @@ library(readr)
 library(ranger)
 library(xgboost)
 library(Matrix)
-library(here)
+
+# Locate this checkout from source(), Rscript, or the working directory.
+# The repository name may change when GitHub extracts a ZIP archive.
+repo_root <- local({
+  source_files <- unlist(lapply(sys.frames(), function(frame) frame$ofile))
+  args <- commandArgs(trailingOnly = FALSE)
+  scripts <- c(rev(source_files), sub("^--file=", "", grep("^--file=", args, value = TRUE)))
+  scripts <- scripts[!is.na(scripts) & file.exists(scripts)]
+  starts <- c(dirname(scripts), getwd())
+  find_root <- function(start) {
+    path <- normalizePath(start, winslash = "/", mustWork = TRUE)
+    repeat {
+      if (file.exists(file.path(path, "code", "01_data_preparation.R")) &&
+          file.exists(file.path(path, "code", "05_interpretability.R"))) {
+        return(path)
+      }
+      parent <- dirname(path)
+      if (identical(parent, path)) return(NULL)
+      path <- parent
+    }
+  }
+  roots <- Filter(Negate(is.null), lapply(unique(starts), find_root))
+  if (!length(roots)) {
+    stop("Cannot locate the project. Extract the full repository and source the saved script in code/.")
+  }
+  roots[[1L]]
+})
+
+project_path <- function(...) file.path(repo_root, ...)
 
 set.seed(6400)
 
@@ -17,13 +45,13 @@ set.seed(6400)
 # 4.1 Define paths
 # ------------------------------------------------------------
 
-processed_dir <- here("data", "processed_data")
+processed_dir <- project_path("data", "processed_data")
 
-model_dir <- here("output", "models")
+model_dir <- project_path("output", "models")
 
-table_dir <- here("output", "tables")
+table_dir <- project_path("output", "tables")
 
-prediction_dir <- here("output", "predictions")
+prediction_dir <- project_path("output", "predictions")
 
 dir.create(
   prediction_dir,

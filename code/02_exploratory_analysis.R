@@ -6,7 +6,35 @@ library(dplyr)
 library(ggplot2)
 library(readr)
 library(scales)
-library(here)
+
+# Locate this checkout from source(), Rscript, or the working directory.
+# The repository name may change when GitHub extracts a ZIP archive.
+repo_root <- local({
+  source_files <- unlist(lapply(sys.frames(), function(frame) frame$ofile))
+  args <- commandArgs(trailingOnly = FALSE)
+  scripts <- c(rev(source_files), sub("^--file=", "", grep("^--file=", args, value = TRUE)))
+  scripts <- scripts[!is.na(scripts) & file.exists(scripts)]
+  starts <- c(dirname(scripts), getwd())
+  find_root <- function(start) {
+    path <- normalizePath(start, winslash = "/", mustWork = TRUE)
+    repeat {
+      if (file.exists(file.path(path, "code", "01_data_preparation.R")) &&
+          file.exists(file.path(path, "code", "05_interpretability.R"))) {
+        return(path)
+      }
+      parent <- dirname(path)
+      if (identical(parent, path)) return(NULL)
+      path <- parent
+    }
+  }
+  roots <- Filter(Negate(is.null), lapply(unique(starts), find_root))
+  if (!length(roots)) {
+    stop("Cannot locate the project. Extract the full repository and source the saved script in code/.")
+  }
+  roots[[1L]]
+})
+
+project_path <- function(...) file.path(repo_root, ...)
 
 set.seed(6400)
 
@@ -16,16 +44,16 @@ set.seed(6400)
 # ------------------------------------------------------------
 
 train_data <- readRDS(
-  here(
+  project_path(
     "data",
     "processed_data",
     "train_data.rds"
   )
 )
 
-table_dir <- here("output", "tables")
+table_dir <- project_path("output", "tables")
 
-figure_dir <- here("output", "figures")
+figure_dir <- project_path("output", "figures")
 
 dir.create(
   figure_dir,
