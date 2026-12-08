@@ -1,0 +1,2 @@
+observations,correlation,mean_departure_delay,mean_arrival_delay,mean_delay_change,median_delay_change,share_time_recovered,share_unchanged,share_additional_delay,share_departed_late,share_arrived_late
+217727,0.9180079451499162,14.517606911407409,8.984880148075339,-5.532726763332063,-7,0.6739448942942309,0.020948251709709865,0.3051068539960593,0.41143725858529256,0.42393915315969083

@@ -1,0 +1,5 @@
+variable,unseen_observations,unseen_categories,fallback_category
+carrier,0,0,UA
+origin,0,0,EWR
+dest,1,1,ORD
+weekday,0,0,2

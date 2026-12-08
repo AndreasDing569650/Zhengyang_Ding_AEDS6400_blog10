@@ -1,0 +1,4 @@
+sample,observations,start_date,end_date,percentage
+Training,217727,2013-01-01,2013-08-31,66.51
+Validation,55628,2013-09-01,2013-10-31,16.99
+Test,53991,2013-11-01,2013-12-31,16.49
